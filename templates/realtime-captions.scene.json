@@ -80,7 +80,7 @@
           "buffer_num_lines": 2,
           "buffer_num_chars_per_line": 30,
           "vad_threshold": 0.65,
-          "segment_duration": 7000,
+          "segment_duration": 3000,
           "log_level": 400,
           "caption_to_stream": false,
           "whisper_model_path": "!!!external!!!",
@@ -89,10 +89,10 @@
           "process_while_muted": false,
           "subtitle_save_srt": false,
           "partial_group": true,
-          "partial_latency": 1100,
+          "partial_latency": 700,
           "translate": false,
-          "backend_device": -1,
-          "enable_flash_attn": false
+          "backend_device": 1,
+          "enable_flash_attn": true
         },
         "mixers": 255,
         "sync": 0,

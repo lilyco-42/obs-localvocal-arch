@@ -7,7 +7,7 @@
 > 其它语言：终端运行 `obs-captions-help <语言码>`（如 `obs-captions-help en`）查看对应语言快速入门；`obs-captions-help --list` 列出全部。详见 [i18n 说明](I18N.md) 与 [字幕翻译](TRANSLATION.md)。
 
 ```text
-麦克风 → OBS「麦克风/辅助音频」→ LocalVocal 音频滤镜 → whisper.cpp（本地 CPU）
+麦克风 → OBS「麦克风/辅助音频」→ LocalVocal 音频滤镜 → whisper.cpp（本地；默认核显 Vulkan，回退 CPU）
       → 文本源 LocalVocal Subtitles → 当前场景画布 → 编码器 → 直播 / 录制文件
 ```
 
@@ -30,18 +30,19 @@
 CAPTION_CACHE_DIR=/mnt/share/obs-cache ./install.sh
 ```
 
-示例：换更小更快的模型（仍须多语言、非 <code>.en</code>）：
+示例：机器很弱、只能跑 CPU 时换更快的 tiny q5（中文准确率明显下降，仍须多语言、非 <code>.en</code>）：
 
 ```bash
-CAPTION_MODEL_URL=https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin \
-CAPTION_MODEL_SHA256=422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898 \
+CAPTION_MODEL_NAME=ggml-tiny-q5_1.bin \
+CAPTION_MODEL_URL=https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny-q5_1.bin \
+CAPTION_MODEL_SHA256=818710568da3ca15689e31a743197b520007872ff9576237bda97bd1b469c3d7 \
 ./install.sh
 ```
 
 换模型后，<code>obs-captions-setup</code> 默认仍指向 <code>ggml-small-q5_1.bin</code>；若文件名不同，用 <code>CAPTION_MODEL</code> 指定：
 
 ```bash
-CAPTION_MODEL="$HOME/.local/share/obs-localvocal/models/ggml-base-q5_1.bin" obs-captions-setup
+CAPTION_MODEL="$HOME/.local/share/obs-localvocal/models/ggml-tiny-q5_1.bin" obs-captions-setup
 ```
 
 > 注意：<code>ggml-tiny.en</code> / <code>ggml-model-whisper-tiny-en</code> 是英文专用模型，中文会乱；必须选不带 <code>.en</code> 的多语言模型。
@@ -57,6 +58,9 @@ CAPTION_MODEL="$HOME/.local/share/obs-localvocal/models/ggml-base-q5_1.bin" obs-
 | <code>CAPTION_FONT</code> | <code>Noto Sans CJK SC</code> | 字体家族 |
 | <code>CAPTION_SIZE</code> | 按分辨率缩放（1080p→72） | 字号 |
 | <code>CAPTION_MODEL</code> | small q5 路径 | 外部模型文件 |
+| <code>CAPTION_BACKEND</code> | <code>auto</code> | <code>auto</code> 用日志里探测到的 GPU；<code>cpu</code> 强制 CPU；<code>0</code>/<code>1</code>/<code>2</code> 指定设备号 |
+| <code>CAPTION_THREADS</code> | <code>4</code> | CPU 线程数（1–8，>8 实测更慢） |
+| <code>CAPTION_FLASH_ATTN</code> | 开（GPU 时） | 设 <code>0</code> 关闭 flash-attn |
 
 滤镜关键设置（可在 OBS「滤镜」面板里改）：
 
@@ -67,14 +71,16 @@ CAPTION_MODEL="$HOME/.local/share/obs-localvocal/models/ggml-base-q5_1.bin" obs-
 | <code>whisper_language_select</code> | <code>zh</code>；默认是 <code>en</code>，必须改 |
 | <code>subtitle_sources</code> | <code>LocalVocal Subtitles</code> |
 | <code>partial_group</code> | <code>true</code> 流式半句；**不是** <code>partial_transcription</code> |
-| <code>partial_latency</code> | 1100ms，越小越跟嘴但越容易抖动 |
-| <code>segment_duration</code> | 7000ms，切分长度 |
+| <code>partial_latency</code> | 700ms，越小越跟嘴但越容易抖动 |
+| <code>segment_duration</code> | 3000ms，切分长度 |
 | <code>buffered_output</code> / <code>buffer_num_lines</code> / <code>buffer_num_chars_per_line</code> | 多行缓冲输出；默认关闭/2 行/30 字 |
-| <code>vad_threshold</code> | 0.65，静音检测阈值 |
+| <code>vad_threshold</code> | 0.65，静音检测阈值；不要盲目调低，否则静音会被幻听成字幕 |
 | <code>translate</code> | Whisper 翻译到英文；默认 false |
 | <code>caption_to_stream</code> | 平台字幕轨；默认 false（可见字幕不依赖它） |
 | <code>subtitle_save_srt</code> | 导出 SRT；默认 false |
-| <code>backend_device</code> | <code>-1</code> 让插件自选；本机实测 CPU 即可实时 |
+| <code>backend_device</code> | <code>obs-captions-setup</code> 自动填：有 Vulkan 核显/独显就填该设备号，否则 <code>-1</code>（CPU）。手动覆盖用 <code>CAPTION_BACKEND</code> |
+| <code>enable_flash_attn</code> | GPU 推理时自动开；实测 small q5 提速约 1.4 倍且不损准确率 |
+| <code>n_threads</code> | 4（<code>CAPTION_THREADS</code> 可改）；实测 8 线程以上反而更慢 |
 
 ## 4. 改样式与位置
 
@@ -91,7 +97,7 @@ CAPTION_FONT="Noto Serif CJK SC" CAPTION_SIZE=64 obs-captions-setup
 ## 5. 屏幕画面一起播
 
 1. 当前场景里加「屏幕采集(PipeWire)」/「窗口采集」/「视频采集设备」等。
-2. 把 <code>LocalVocal Subtitles</code> 拖到来源列表顶部（越靠上越盖在画面上）。
+2. <code>obs-captions-setup</code> 会自动把 <code>LocalVocal Subtitles</code> 置顶（越靠上越盖在画面上）；手动改乱顺序后重跑一次即可。
 3. 若字幕被裁掉，重跑 <code>obs-captions-setup</code> 或手动调 y。
 
 Wayland / PipeWire 注意：OBS 33 的 <code>pipewire-screen-capture-source</code> 会向 xdg-desktop-portal 申请授权；无人值守或 app ID 冲突时日志出现：
@@ -128,20 +134,25 @@ Failed to register with host portal ... Connection already associated with an ap
 
 - 音频只在本地送进 whisper.cpp；<code>obs-websocket</code> 带随机密码，配置文件 600。
 - OBS 的 WebSocket 可能绑定所有网卡；若在公共网络，请防火墙阻止 4455，或仅在可信网络使用。
-- small q5 约 181MB、CPU 16 核可实时；tiny q5 约 31MB 更快但准确率低；large 模型 CPU 可能跟不上。
-- 延迟主要来自 <code>partial_latency</code> 与 <code>segment_duration</code>，不是网络。
+- 默认 <code>small q5</code>（181MB）：中文可用下限，<code>base q5</code>/<code>tiny q5</code> 中文会明显乱码。
+- 推理后端由 <code>obs-captions-setup</code> 自动选：看到 Vulkan 设备就填该设备号并开 flash-attn，否则退回 CPU。本机实测同一段 3 秒中文：核显 353–720ms / CPU 2.5–4.8s，CPU 时间从 42s 降到 0.8s（约 40 倍）。
+- CPU 线程 <code>n_threads</code> 默认 4，实测 16 线程反而慢 3–10 倍；<code>CAPTION_THREADS</code> 可调但别超 8。
+- 延迟来自 <code>partial_latency</code>（700ms）、<code>segment_duration</code>（3000ms）与首次 Whisper 推理，不是网络；本地实测端到端约 3–5 秒，首次测试请连续说 8–10 秒、再等 2–4 秒。
+- 不要用 <code>segment_duration</code> 低于 3000ms：实测 2000ms 的中文片段识别质量明显崩坏。
 
 ## 9. 故障排查清单
 
 1. <code>obs-captions-doctor</code>：检查滤镜/文本源/场景项/WS。
 2. 日志 <code>~/.config/obs-studio/logs/</code> 里应有 <code>plugin loaded successfully (version 0.6.2)</code>、<code>Loading whisper model from ...</code>、<code>Whisper model loaded</code>。
 3. 没加载插件：确认用 <code>obs-captions</code> 启动；确认路径是 <code>~/.config/obs-studio/plugins/obs-localvocal/bin/64bit/obs-localvocal.so</code>；<code>env -u LD_LIBRARY_PATH ldd -r</code> 无 <code>not found</code>。
-4. 没字：麦克风是否静音、是否选错输入、滤镜是否启用、<code>whisper_language_select</code> 是否还是 <code>en</code>、模型路径是否存在。
+4. 没字：先确认不是只录了 3–5 秒（首次需连续说 8–10 秒）；再看麦克风电平（约 -12dB 更稳）、是否静音/选错输入、滤镜是否启用、<code>whisper_language_select</code> 是否还是 <code>en</code>、模型路径是否存在。
 5. 字是方块：装 CJK 字体，或改 <code>CAPTION_FONT</code>。
 6. WebSocket 连不上：OBS 是否重启、<code>config.json</code> 是否 <code>server_enabled=true</code>、端口是否被占。
 7. 重启后滤镜消失：OBS 只在正常退出时序列化滤镜；重跑 <code>obs-captions-setup</code> 即可。
 8. OBS 启动后自己退出：看本节第 5 条 PipeWire 授权。
-9. ABI 不匹配：本方案针对 <code>libobs.so.30</code>（OBS 33）；升级 OBS 后需重新核对 NEEDED。
+9. 字幕总是慢半句/越积越多：看日志是否 <code>Using CPU for inference</code>。CPU 跑 <code>small</code> 单次推理就慢于 3 秒分段，队列会永久落后。确认 <code>obs-captions-doctor</code> 的 <code>backend.device</code> ≥ 0，且日志有 <code>Using GPU device N (Vulkan0) for inference</code>。
+10. 改了 GPU/模型不生效：上游 <code>SetSourceFilterSettings</code> 对 <code>backend_device</code> 的判断写反了，改设置不会重建 whisper 线程。<code>obs-captions-setup</code> 已经改为「需要时先删滤镜再建」，本仓库脚本会自动处理；手动改请删掉滤镜重建。
+11. ABI 不匹配：本方案针对 <code>libobs.so.30</code>（OBS 33）；升级 OBS 后需重新核对 NEEDED。
 
 ## 10. 卸载
 

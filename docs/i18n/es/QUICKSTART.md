@@ -67,7 +67,7 @@ OBS solo guarda el filtro en la colección de escenas cuando se cierra normalmen
 | No aparece ningún subtítulo | `obs-captions-doctor`; comprueba que el micrófono no esté silenciado; repite `obs-captions-setup` |
 | El plugin no se carga | Abre OBS con `obs-captions`, no con `/usr/bin/obs`, y revisa el registro |
 | Cuadros en lugar de caracteres | Instala `noto-fonts-cjk` y repite `obs-captions-setup` |
-| Uso de CPU muy alto | Cambia a `ggml-tiny-q5_1` o `ggml-base-q5_1`, ver la guía |
+| Uso de CPU muy alto o subtítulos cada vez más retrasados | Revisa `obs-captions-doctor`: `backend.device` debería ser ≥ 0 y el log mostrar `Using GPU device N (Vulkan0) for inference`. Cambia a `ggml-tiny-q5_1` solo si no tienes GPU utilizable |
 | El puerto 4455 no responde | Hay que reiniciar OBS; revisa `server_enabled=true` en `config.json` |
 
 [Guía completa: ajustes, estilo, traducción, SRT, solución de problemas](../../GUIDE.md) — ajustes, estilo, traducción, SRT y la lista completa de problemas.

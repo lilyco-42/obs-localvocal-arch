@@ -67,7 +67,7 @@ OBS zapisuje filtr w kolekcji scen tylko przy normalnym zamknięciu, więc po aw
 | Brak jakichkolwiek napisów | `obs-captions-doctor`; sprawdź, czy mikrofon nie jest wyciszony; uruchom `obs-captions-setup` ponownie |
 | Wtyczka się nie wczytuje | Uruchamiaj przez `obs-captions`, nie `/usr/bin/obs`, i przeczytaj log |
 | Kwadraty zamiast znaków | Zainstaluj `noto-fonts-cjk`, potem uruchom `obs-captions-setup` ponownie |
-| Wysokie użycie CPU | Zmień na `ggml-tiny-q5_1` lub `ggml-base-q5_1`, zobacz przewodnik |
+| Wysokie użycie CPU lub napisy coraz bardziej opóźnione | Sprawdź `obs-captions-doctor`: `backend.device` powinno być ≥ 0, a w logu pojawić się `Using GPU device N (Vulkan0) for inference`. Na `ggml-tiny-q5_1` przechodź tylko bez użytecznego GPU |
 | Port 4455 niedostępny | Wymagany restart OBS; sprawdź `server_enabled=true` w `config.json` |
 
 [Pełny przewodnik: ustawienia, styl, tłumaczenie, SRT, rozwiązywanie problemów](../../GUIDE.md) — ustawienia, styl, tłumaczenie, SRT i pełna lista problemów.

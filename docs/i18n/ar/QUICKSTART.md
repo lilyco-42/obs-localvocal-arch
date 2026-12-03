@@ -67,7 +67,7 @@ obs-captions-setup    # اختياري: استعادة المرشّح بأمان
 | لا تظهر أي ترجمة | شغّل `obs-captions-doctor`، وتأكد أن الميكروفون غير مكتوم، ثم أعد `obs-captions-setup` |
 | الإضافة غير محمّلة | شغّل عبر `obs-captions` لا `/usr/bin/obs`، واقرأ السجل |
 | مربعات بدل الحروف | ثبّت `noto-fonts-cjk` ثم أعد `obs-captions-setup` |
-| استهلاك معالج مرتفع | انتقل إلى `ggml-tiny-q5_1` أو `ggml-base-q5_1`، راجع الدليل |
+| استهلاك معالج مرتفع أو ترجمة تتأخّر باستمرار | راجع `obs-captions-doctor`: يجب أن يكون `backend.device` ≥ 0 وأن يظهر في السجل `Using GPU device N (Vulkan0) for inference`. لا تنتقل إلى `ggml-tiny-q5_1` إلا إذا لم يتوفّر GPU صالح |
 | المنفذ 4455 لا يستجيب | يلزم إعادة تشغيل OBS، وتأكد من `server_enabled=true` في `config.json` |
 
 [الدليل الكامل: الإعدادات والمظهر والترجمة وSRT وحل المشكلات](../../GUIDE.md) — الإعدادات، المظهر، الترجمة، SRT وقائمة حل المشكلات الكاملة.

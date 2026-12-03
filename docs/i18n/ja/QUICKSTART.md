@@ -67,7 +67,7 @@ OBS は正常終了時にのみフィルタをシーンコレクションへ書�
 | 字幕がまったく出ない | `obs-captions-doctor` を実行。マイクがミュートでないか確認し、`obs-captions-setup` を再実行 |
 | プラグインが読み込まれない | `/usr/bin/obs` ではなく `obs-captions` で起動し、ログを確認 |
 | 文字が豆腐（□）になる | `noto-fonts-cjk` を入れ、`obs-captions-setup` を再実行 |
-| CPU 使用率が高い | `ggml-tiny-q5_1` か `ggml-base-q5_1` に変更（ガイド参照） |
+| CPU 使用率が高い／字幕がどんどん遅れる | `obs-captions-doctor` を確認：`backend.device` が 0 以上で、ログに `Using GPU device N (Vulkan0) for inference` があること。使える GPU がない場合のみ `ggml-tiny-q5_1` に変更 |
 | 4455 番に接続できない | OBS の再起動が必要。`config.json` の `server_enabled=true` を確認 |
 
 [詳細ガイド：設定・見た目・翻訳・SRT・トラブル対応](../../GUIDE.md) — 設定・見た目・翻訳・SRT・トラブル対応の一覧。

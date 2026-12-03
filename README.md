@@ -12,7 +12,7 @@
 
 - 上游：<https://github.com/royshil/obs-localvocal> （GPL-2.0，0.6.2）
 - 实测环境：CachyOS / OBS 33.0.1 / OBS WebSocket 5.7.6 / Wayland + PipeWire / AMD CPU（无 NVIDIA）
-- 效果：本地 CPU 识别，不上传声音；<code>partial_group</code> 先出半句再出整句，约 1.1s 延迟
+- 效果：本地识别（默认走核显 Vulkan，退回 CPU 也能跑），不上传声音；<code>partial_group</code> 先出半句再出整句，端到端约 3–5 秒出字（首次请连续说 8–10 秒并等 2–4 秒）
 - 证据：见 <code>docs/ARCHITECTURE.md</code> 与本页截图
 
 ---
@@ -51,12 +51,12 @@ export PATH="$HOME/.local/bin:$PATH"
 | --- | --- |
 | 解官方 <code>.deb</code> | <code>~/.config/obs-studio/plugins/obs-localvocal/{bin/64bit,data}</code> |
 | 补 Arch 缺的 <code>libicuuc.so.70</code> / <code>libopenblas.so.0</code> | 同上插件私有库目录，<code>$ORIGIN</code> RPATH |
-| 下载中文 <code>ggml-small-q5_1.bin</code>（181MB） | <code>~/.local/share/obs-localvocal/models/</code> |
+| 下载中文 <code>ggml-small-q5_1.bin</code>（181MB，中文准确率下限） | <code>~/.local/share/obs-localvocal/models/</code> |
 | 启动包装器 | <code>~/.local/bin/obs-captions</code> |
 | 启用并随机设置 obs-websocket 密码 | <code>~/.config/obs-studio/plugin_config/obs-websocket/config.json</code>（chmod 600） |
 | 幂等创建滤镜/文本源 | <code>~/.local/share/obs-captions/setup.mjs</code> |
 
-滤镜挂在「麦克风/辅助音频」上，设置 <code>whisper_language_select=zh</code>、外部模型路径、<code>subtitle_sources=LocalVocal Subtitles</code>、<code>partial_group=true</code>；文本源用 <code>Noto Sans CJK SC</code> 72 号白字黑描边，自动放在当前场景底部。
+滤镜挂在「麦克风/辅助音频」上，设置 <code>whisper_language_select=zh</code>、外部模型路径、<code>subtitle_sources=LocalVocal Subtitles</code>、<code>partial_group=true</code>，并自动挑最快的推理后端（核显 Vulkan + flash-attn，无可用 GPU 才回 CPU）；文本源用 <code>Noto Sans CJK SC</code> 72 号白字黑描边，自动放在当前场景底部并置顶，避免被全屏采集盖住。
 
 ---
 

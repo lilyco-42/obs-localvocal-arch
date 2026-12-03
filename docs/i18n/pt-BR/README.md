@@ -25,8 +25,8 @@ obs-captions-doctor
 ## O que ele faz
 
 - Tudo fica na sua pasta de usuário: o plugin vai para `~/.config/obs-studio/plugins/obs-localvocal/` e o `/usr` não é alterado.
-- O reconhecimento roda localmente na CPU via whisper.cpp — o áudio nunca sai da máquina.
-- O filtro é aplicado à entrada do microfone com `whisper_language_select=zh` e `partial_group=true`, então o texto parcial aparece em cerca de 1,1 s.
+- O reconhecimento roda localmente via whisper.cpp — a GPU (Vulkan) é usada automaticamente quando disponível, senão a CPU; o áudio nunca sai da máquina.
+- O filtro é aplicado à entrada do microfone com `whisper_language_select=zh` e `partial_group=true`, então o texto parcial aparece continuamente, cerca de 3–5 s atrás da sua voz.
 - As legendas são uma fonte de texto comum do OBS (`text_ft2_source_v2`): centralizada embaixo, texto branco com contorno preto, ajustada à resolução da cena.
 - Por ser uma fonte da cena, quem assiste à live e o arquivo gravado veem o mesmo — sem fonte de navegador nem janela sempre no topo.
 

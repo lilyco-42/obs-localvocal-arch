@@ -67,7 +67,7 @@ OBS schreibt den Filter nur beim normalen Beenden in die Szenensammlung; nach ei
 | Keine Untertitel | `obs-captions-doctor`; prüfen, ob das Mikrofon stumm ist; `obs-captions-setup` erneut ausführen |
 | Plugin wird nicht geladen | Mit `obs-captions` statt `/usr/bin/obs` starten und Log prüfen |
 | Kästchen statt Zeichen | `noto-fonts-cjk` installieren, dann `obs-captions-setup` erneut ausführen |
-| Hohe CPU-Last | Auf `ggml-tiny-q5_1` oder `ggml-base-q5_1` wechseln, siehe Anleitung |
+| Hohe CPU-Last oder immer weiter zurückfallende Untertitel | Prüfen Sie `obs-captions-doctor`: `backend.device` sollte ≥ 0 sein und im Log `Using GPU device N (Vulkan0) for inference` stehen. Nur ohne nutzbare GPU auf `ggml-tiny-q5_1` wechseln |
 | Port 4455 nicht erreichbar | OBS muss neu gestartet werden; `server_enabled=true` in `config.json` prüfen |
 
 [Vollständige Anleitung: Einstellungen, Gestaltung, Übersetzung, SRT, Fehlersuche](../../GUIDE.md) — Einstellungen, Gestaltung, Übersetzung, SRT und die vollständige Fehlersuche.

@@ -25,8 +25,8 @@ obs-captions-doctor
 ## Co to robi
 
 - Wszystko zostaje w katalogu użytkownika: wtyczka trafia do `~/.config/obs-studio/plugins/obs-localvocal/`, katalog `/usr` nie jest zmieniany.
-- Rozpoznawanie działa lokalnie na CPU przez whisper.cpp — dźwięk nie opuszcza komputera.
-- Filtr jest podpięty do wejścia mikrofonu z `whisper_language_select=zh` i `partial_group=true`, więc cząstkowy tekst pojawia się po około 1,1 s.
+- Rozpoznawanie działa lokalnie przez whisper.cpp — gdy dostępny jest GPU (Vulkan), używany jest automatycznie, w przeciwnym razie CPU; dźwięk nie opuszcza komputera.
+- Filtr jest podpięty do wejścia mikrofonu z `whisper_language_select=zh` i `partial_group=true`, więc cząstkowy tekst płynie na bieżąco, około 3–5 s za głosem.
 - Napisy to zwykłe źródło tekstu OBS (`text_ft2_source_v2`): na dole, wyśrodkowane, białe litery z czarnym obrysem, dopasowane do rozdzielczości sceny.
 - Ponieważ jest to źródło w scenie, widzą je zarówno widzowie transmisji, jak i plik nagrania — bez źródła przeglądarki i okna zawsze na wierzchu.
 

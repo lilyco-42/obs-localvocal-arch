@@ -62,7 +62,7 @@ OpenBLAS 是滚动发行包，不写死版本；脚本打印实际下载包的 s
 
 1. 通过 obs-websocket 预建 <code>text_ft2_source_v2</code> 文本源并加入当前场景；
 2. 在「麦克风/辅助音频」上创建 <code>transcription_filter_audio_filter</code>，把 <code>subtitle_sources</code> 指向它；
-3. <code>SetSceneItemTransform</code> 放到底部。
+3. <code>SetSceneItemTransform</code> 放到底部，然后 <code>SetSceneItemIndex</code> 置顶（否则全屏采集源会把它盖住）。
 
 协议：Hello(op0) → Identify(op1，密码 <code>base64(sha256(base64(sha256(password+salt))+challenge))</code>) → Identified(op2) → Request(op6)/RequestResponse(op7)，需 <code>Sec-WebSocket-Protocol: obswebsocket.json</code>。Node ≥22 自带全局 <code>WebSocket</code>，无需 npm 依赖。
 
@@ -75,12 +75,33 @@ OpenBLAS 是滚动发行包，不写死版本；脚本打印实际下载包的 s
 
 ## 实测证据（2026-11-13，CachyOS / OBS 33.0.1）
 
-- 日志：<code>[obs-localvocal] plugin loaded successfully (version 0.6.2)</code>；<code>Loading whisper model from .../ggml-small-q5_1.bin</code>；<code>Whisper model loaded: ... AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | OPENMP = 1 | REPACK = 1</code>。
+- 日志：<code>[obs-localvocal] plugin loaded successfully (version 0.6.2)</code>；<code>Loading whisper model from .../ggml-small-q5_1.bin</code>；<code>[obs-localvocal] Using GPU device 1 (Vulkan0) for inference</code>；<code>Whisper model loaded: ... AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | OPENMP = 1 | REPACK = 1</code>。
 - WS 回读：滤镜 <code>enabled=true</code>、<code>zh</code>、<code>partial_group=true</code>、<code>subtitle_sources=LocalVocal Subtitles</code>；文本源 <code>Noto Sans CJK SC</code> 72、白字黑描边；场景项 <code>pos 960/920</code>、<code>bounds 1500×230</code>。
 - 端到端：中文 TTS「你好，欢迎来到我的直播间。今天我们来测试实时中文字幕。」注入 null-sink monitor，OBS 采集后文本源依次出现 <code>你好</code> / <code>欢迎来到我的直播间。</code> / <code>今天我们来测试</code> / <code>今天我们来测试实时中文字幕。</code>；含流式中间态，识别准确。
 - 画面：1280×720 场景截图底部白色像素 5307，bbox <code>(643,627,1089,671)</code>，底边留白 48px；见 <code>assets/screenshot.png</code>。
 - 直播/录制：字幕是场景文本源，随 OBS 输出编码，不需要浏览器源或置顶窗口。
 
+## 为什么默认走核显（Vulkan）而不是 CPU
+
+同一段 3 秒真人中文（small q5，beam search）在本机（Ryzen 7 8845HS + Radeon 780M）实测：
+
+| 后端 | 单次推理 | 进程 CPU 时间 | 结论 |
+| --- | --- | --- | --- |
+| CPU 16 线程 | 4790ms | 42.7s | 灾难，远超 3 秒分段 → 字幕永久积压 |
+| CPU 8 线程 | 2490ms | 40.3s | 仍追不上 |
+| 核显 Vulkan | 640ms | 0.59s | ✅ 实时，CPU 时间降约 70 倍 |
+| 核显 Vulkan + flash-attn | 531–720ms | 0.8s | ✅ 默认（提速约 1.4 倍，准确率不降） |
+
+用户抱怨的「字幕还是不同步」根因就在这里：`whisper_loop` 在输入积压时没有丢帧逻辑，**单次推理慢于分段产出速度就会永久滞后**，越播越晚。换 GPU 后才真正做到每 1–2 秒滚一条、端到端 3–5 秒。
+
+两个上游坑（本仓库脚本已绕过）：
+
+1. `transcription-filter.cpp` 里判断「后端是否变化」的条件写反了（`==` 而非 `!=`），通过 obs-websocket 或属性面板改 `backend_device` 往往不会重建 whisper 线程。
+2. `whisper-model-utils.cpp` 在外部模型路径未变时直接 `External model file is already loaded` 返回，线程不重启。
+
+所以 `obs-captions-setup` 在检测到 `backend_device` / `enable_flash_attn` / 模型 / 语言 / `n_threads` 有变化时，直接 **RemoveSourceFilter + CreateSourceFilter** 重建滤镜，并读回 OBS 日志确认出现 `Using GPU device N (Vulkan0) for inference`。后端选择顺序：日志里探测到的 IGPU/GPU 设备号 → `CAPTION_BACKEND` 显式覆盖 → 无 Vulkan 则 `-1`（CPU）。
+
+模型选择同样是实测结论：`tiny`/`base` 中文会乱码（「尼奧雯雁來陶河之魄」），`small` 是可用下限，`large` 在 CPU 上无法实时。`segment_duration` 不要低于 3000ms——2000ms 片段实测识别质量直接崩坏。
 ## PipeWire portal 退出问题
 
 带 <code>pipewire-screen-capture-source</code> 且带 <code>RestoreToken</code> 的场景，在无人值守时出现：

@@ -25,8 +25,8 @@ obs-captions-doctor
 ## 何をするか
 
 - すべてユーザー領域：プラグインは `~/.config/obs-studio/plugins/obs-localvocal/` に配置され、`/usr` は変更しません。
-- 認識は whisper.cpp により CPU 上でローカル実行。音声が外部に送信されることはありません。
-- マイク入力にフィルタを装着し、`whisper_language_select=zh` と `partial_group=true` により約 1.1 秒で途中経過が流れます。
+- 認識は whisper.cpp によりローカル実行。GPU（Vulkan）があれば自動でそちらを使い、なければ CPU で動作します。音声が外部に送信されることはありません。
+- マイク入力にフィルタを装着し、`whisper_language_select=zh` と `partial_group=true` により、音声から約 3〜5 秒遅れでテキストが流れ続けます。
 - 字幕は通常の OBS テキストソース（`text_ft2_source_v2`）。下部中央、白文字＋黒縁取り、キャンバス解像度に合わせて自動配置。
 - シーン内のソースなので、配信の視聴者にも録画ファイルにも同じように映ります（ブラウザソースや最前面ウィンドウは不要）。
 

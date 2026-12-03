@@ -67,7 +67,7 @@ OBS only serialises the filter into the scene collection when it exits normally,
 | No captions at all | `obs-captions-doctor`; check the mic is not muted; re-run `obs-captions-setup` |
 | Plugin not loaded | Start with `obs-captions`, not `/usr/bin/obs`, and read the log |
 | Boxes instead of characters | Install `noto-fonts-cjk`, then re-run `obs-captions-setup` |
-| High CPU usage | Switch to `ggml-tiny-q5_1` or `ggml-base-q5_1`, see the guide |
+| High CPU usage or captions lagging further behind | Check `obs-captions-doctor`: `backend.device` should be ≥ 0 and the log should say `Using GPU device N (Vulkan0) for inference`. Only switch to `ggml-tiny-q5_1` if you have no usable GPU |
 | Port 4455 unreachable | OBS must be restarted; check `server_enabled=true` in `config.json` |
 
 [Full guide: settings, styling, translation, SRT, troubleshooting](../../GUIDE.md) — settings, styling, translation, SRT and the full troubleshooting list.

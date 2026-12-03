@@ -67,7 +67,7 @@ OBS는 정상 종료할 때만 필터를 장면 컬렉션에 기록하므로, �
 | 자막이 전혀 안 나옴 | `obs-captions-doctor` 실행, 마이크 음소거 확인, `obs-captions-setup` 재실행 |
 | 플러그인이 로드되지 않음 | `/usr/bin/obs` 대신 `obs-captions`로 실행하고 로그 확인 |
 | 글자가 네모로 보임 | `noto-fonts-cjk` 설치 후 `obs-captions-setup` 재실행 |
-| CPU 사용량이 높음 | `ggml-tiny-q5_1` 또는 `ggml-base-q5_1`로 교체(가이드 참고) |
+| CPU 사용량이 높거나 자막이 계속 뒤처짐 | `obs-captions-doctor`를 확인하세요: `backend.device`가 0 이상이고 로그에 `Using GPU device N (Vulkan0) for inference`가 있어야 합니다. 사용 가능한 GPU가 없을 때만 `ggml-tiny-q5_1`로 교체하세요 |
 | 4455 포트 연결 실패 | OBS 재시작 필요, `config.json`의 `server_enabled=true` 확인 |
 
 [전체 가이드: 설정, 스타일, 번역, SRT, 문제 해결](../../GUIDE.md) — 설정, 스타일, 번역, SRT, 전체 문제 해결 목록.

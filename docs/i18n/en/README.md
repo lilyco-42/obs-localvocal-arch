@@ -25,8 +25,8 @@ obs-captions-doctor
 ## What it does
 
 - Everything is user-level: plugin files land in `~/.config/obs-studio/plugins/obs-localvocal/`, `/usr` is untouched.
-- Recognition runs locally on CPU through whisper.cpp — your audio never leaves the machine.
-- The filter is attached to your microphone input with `whisper_language_select=zh` and `partial_group=true`, so partial lines stream out after roughly 1.1 s.
+- Recognition runs locally through whisper.cpp — the GPU (Vulkan) is used automatically when available, otherwise the CPU; your audio never leaves the machine.
+- The filter is attached to your microphone input with `whisper_language_select=zh` and `partial_group=true`, so partial lines stream out continuously, roughly 3–5 s behind your voice.
 - Captions are a normal OBS text source (`text_ft2_source_v2`): bottom-centred, white text with black outline, positioned and sized from your canvas resolution.
 - Because it is a scene source, stream viewers and the recording both show it — no browser source, no always-on-top window.
 

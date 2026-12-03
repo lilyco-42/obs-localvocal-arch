@@ -25,8 +25,8 @@ obs-captions-doctor
 ## Qué hace
 
 - Todo queda en tu carpeta de usuario: el plugin vive en `~/.config/obs-studio/plugins/obs-localvocal/` y `/usr` no se toca.
-- El reconocimiento se ejecuta localmente en la CPU con whisper.cpp: el audio nunca sale de tu equipo.
-- El filtro se monta sobre la entrada del micrófono con `whisper_language_select=zh` y `partial_group=true`, así que el texto parcial aparece en torno a 1,1 s.
+- El reconocimiento se ejecuta localmente con whisper.cpp: usa la GPU (Vulkan) automáticamente si está disponible y, si no, la CPU; el audio nunca sale de tu equipo.
+- El filtro se monta sobre la entrada del micrófono con `whisper_language_select=zh` y `partial_group=true`, así que el texto parcial va apareciendo de forma continua, unos 3–5 s por detrás de tu voz.
 - Los subtítulos son una fuente de texto normal de OBS (`text_ft2_source_v2`): abajo y centrada, texto blanco con contorno negro, ajustada a la resolución del lienzo.
 - Al ser una fuente de la escena, la ven tanto los espectadores del directo como el archivo grabado: sin fuente de navegador ni ventana siempre visible.
 

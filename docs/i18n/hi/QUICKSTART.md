@@ -67,7 +67,7 @@ OBS फ़िल्टर को सीन कलेक्शन में स�
 | कोई सबटाइटल नहीं | `obs-captions-doctor` चलाएँ; माइक म्यूट न हो यह देखें; `obs-captions-setup` दोबारा चलाएँ |
 | प्लगइन लोड नहीं हुआ | `/usr/bin/obs` के बजाय `obs-captions` से खोलें और लॉग पढ़ें |
 | अक्षर चौकोर दिखते हैं | `noto-fonts-cjk` इंस्टॉल करें, फिर `obs-captions-setup` दोबारा चलाएँ |
-| CPU बहुत ज़्यादा | `ggml-tiny-q5_1` या `ggml-base-q5_1` पर जाएँ, गाइड देखें |
+| CPU बहुत ज़्यादा या सबटाइटल लगातार पीछे छूटते हुए | `obs-captions-doctor` देखें: `backend.device` ≥ 0 होना चाहिए और लॉग में `Using GPU device N (Vulkan0) for inference` दिखना चाहिए। `ggml-tiny-q5_1` पर तभी जाएँ जब कोई उपयोगी GPU न हो |
 | पोर्ट 4455 नहीं खुल रहा | OBS रीस्टार्ट करें; `config.json` में `server_enabled=true` जाँचें |
 
 [पूरी गाइड: सेटिंग्स, स्टाइल, अनुवाद, SRT, समस्या-समाधान](../../GUIDE.md) — सेटिंग्स, स्टाइल, अनुवाद, SRT और पूरी समस्या-सूची।

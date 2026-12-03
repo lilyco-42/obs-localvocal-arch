@@ -67,7 +67,7 @@ O OBS só grava o filtro na coleção de cenas ao encerrar normalmente; após um
 | Nenhuma legenda | `obs-captions-doctor`; veja se o microfone está mudo; rode `obs-captions-setup` de novo |
 | Plugin não carrega | Abra com `obs-captions`, não com `/usr/bin/obs`, e leia o log |
 | Quadrados em vez de letras | Instale `noto-fonts-cjk` e rode `obs-captions-setup` novamente |
-| CPU muito alta | Troque para `ggml-tiny-q5_1` ou `ggml-base-q5_1`, veja o guia |
+| CPU muito alta ou legendas cada vez mais atrasadas | Verifique o `obs-captions-doctor`: `backend.device` deve ser ≥ 0 e o log deve mostrar `Using GPU device N (Vulkan0) for inference`. Troque para `ggml-tiny-q5_1` apenas se não houver GPU utilizável |
 | Porta 4455 não responde | É preciso reiniciar o OBS; confira `server_enabled=true` em `config.json` |
 
 [Guia completo: ajustes, estilo, tradução, SRT, solução de problemas](../../GUIDE.md) — ajustes, estilo, tradução, SRT e a lista completa de problemas.

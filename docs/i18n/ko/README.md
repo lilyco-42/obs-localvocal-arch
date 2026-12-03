@@ -25,8 +25,8 @@ obs-captions-doctor
 ## 무엇을 하나요
 
 - 모두 사용자 영역에 설치됩니다. 플러그인은 `~/.config/obs-studio/plugins/obs-localvocal/`에 놓이고 `/usr`은 건드리지 않습니다.
-- 음성 인식은 whisper.cpp로 CPU에서 로컬 실행되며, 오디오는 외부로 전송되지 않습니다.
-- 마이크 입력에 필터를 붙이고 `whisper_language_select=zh`, `partial_group=true`로 약 1.1초 만에 중간 결과가 흘러나옵니다.
+- 음성 인식은 whisper.cpp로 로컬에서 실행됩니다. GPU(Vulkan)가 있으면 자동으로 사용하고, 없으면 CPU로 동작합니다. 오디오는 외부로 전송되지 않습니다.
+- 마이크 입력에 필터를 붙이고 `whisper_language_select=zh`, `partial_group=true`로 설정하면, 말소리보다 약 3~5초 늦게 텍스트가 계속 흘러나옵니다.
 - 자막은 일반 OBS 텍스트 소스(`text_ft2_source_v2`)입니다. 하단 중앙, 흰 글자 + 검은 외곽선, 캔버스 해상도에 맞춰 자동 배치됩니다.
 - 장면 안의 소스이므로 방송 시청자와 녹화 파일 모두에 똑같이 보입니다. 브라우저 소스나 항상 위 창이 필요 없습니다.
 

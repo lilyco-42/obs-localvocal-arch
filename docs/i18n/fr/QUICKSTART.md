@@ -67,7 +67,7 @@ OBS n’écrit le filtre dans la collection de scènes qu’à l’arrêt normal
 | Aucun sous-titre | `obs-captions-doctor` ; vérifier que le micro n’est pas coupé ; relancer `obs-captions-setup` |
 | Le greffon n’est pas chargé | Lancer avec `obs-captions`, pas `/usr/bin/obs`, et lire le journal |
 | Des carrés au lieu de caractères | Installer `noto-fonts-cjk`, puis relancer `obs-captions-setup` |
-| CPU très sollicité | Passer à `ggml-tiny-q5_1` ou `ggml-base-q5_1`, voir le guide |
+| CPU très sollicité ou sous-titres de plus en plus en retard | Vérifiez `obs-captions-doctor` : `backend.device` doit être ≥ 0 et le journal doit afficher `Using GPU device N (Vulkan0) for inference`. Ne passez à `ggml-tiny-q5_1` que si aucun GPU n’est utilisable |
 | Port 4455 injoignable | OBS doit être redémarré ; vérifier `server_enabled=true` dans `config.json` |
 
 [Guide complet : réglages, style, traduction, SRT, dépannage](../../GUIDE.md) — réglages, style, traduction, SRT et liste complète de dépannage.

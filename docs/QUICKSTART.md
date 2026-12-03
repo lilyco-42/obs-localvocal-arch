@@ -38,6 +38,7 @@ cd obs-localvocal-arch
 4. 下载并校验中文模型 <code>ggml-small-q5_1.bin</code>（181MB）
 5. 装 <code>obs-captions</code>、<code>obs-captions-setup</code>、<code>obs-captions-doctor</code>
 6. 备份并启用 obs-websocket（本机 4455，随机密码，配置文件 600）
+7. 装 <code>obs-captions-help</code>（12 语言入门）
 
 看到 <code>DONE</code> 即成功。重复执行是安全的，已下载且校验通过的文件会复用缓存。
 
@@ -109,7 +110,9 @@ obs-captions-doctor
 
 直接点 OBS 的「开始录制」或「开始直播」。字幕文本源是场景的一部分，会被编码进画面，**不需要浏览器源、不需要置顶窗口、不需要额外插件**。
 
-若你还要把游戏/桌面画面一起播：在 OBS 里给当前场景加「屏幕采集(PipeWire)」或「窗口采集」，并保证字幕文本源在来源列表上方（盖在画面上）。Wayland 首次会弹系统授权窗口，请点允许；无人值守授权被拒时 OBS 可能退出，见 GUIDE 的「PipeWire 授权」章节。
+> 首次测试请连续说 8–10 秒，再等 2–4 秒：CPU 推理加上 3 秒分段，只说一句「你好」就立刻停录，字幕往往还没生成。
+
+若你还要把游戏/桌面画面一起播：在 OBS 里给当前场景加「屏幕采集(PipeWire)」或「窗口采集」，<code>obs-captions-setup</code> 会自动把字幕文本源置顶（盖在画面上）。Wayland 首次会弹系统授权窗口，请点允许；无人值守授权被拒时 OBS 可能退出，见 GUIDE 的「PipeWire 授权」章节。
 
 ## 6. 下次开机 / 重启 OBS
 
